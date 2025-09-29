@@ -5,7 +5,7 @@ const routes = express.Router();
 
 routes.get("/", getAllBruxos);
 routes.get("/:id", getBruxosbyId);
-routes.get("/", createBruxo);
+routes.post("/", createBruxo);
 routes.delete("/:id", deleteBruxos);
 routes.put("/:id", updateBruxos);
 

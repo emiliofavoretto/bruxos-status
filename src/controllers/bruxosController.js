@@ -7,7 +7,8 @@ const getAllBruxos = (req, res) => {
 
     res.status(200).json({
         total: resultados.length,
-        bruxos: resultados
+        bruxos: resultados,
+        message: "Lista de bruxos convocada com sucesso"
     });
 }
 
@@ -21,16 +22,30 @@ const getBruxosbyId = (req,res) => {
         total: bruxos.length,
         bruxo: bruxo
     });
+
+    res.status(404).json({
+        success: false,
+        message: "Nenhum bruxo foi encontrado no Beco Diagonal!"
+    });
 }
 
 
 const createBruxo = (req, res) => {
     const { nome, casa, anoNascimento, especialidade, nivelMagia, ativo} = req.body;
 
-    if(!nome || casa){
+    const bruxoExistente = bruxos.some((b) => b.nome.toLowerCase() === nome.toLowerCase());
+    if (bruxoExistente) {
+        return res.status(409).json({
+            status: 409,
+            success: false,
+            message: "Já existe um bruxo com esse nome!"
+        });
+    }
+
+    if(!nome || !casa){
         return res.status(400).json({
             success: false,
-            message: "nome e casa são obrigatorios"
+            message: "Feitiço mal executado! Verifique os ingredientes."
        
         });
     }
@@ -52,38 +67,38 @@ res.status(201).json ({
 });
 }
 
-const deleteBruxos = (req,res) => {
+const deleteBruxos = (req, res) => {
     const id = parseInt(req.params.id);
 
-    if(isNaN){
+    if(isNaN(id)) {
         return res.status(400).json({
             success: false,
-            message: "O ID deve ser valido"
-        })
+            message: "O ID selecionado é invalido"
+        });
     }
 
     const bruxoParaRemover = bruxos.find(b => b.id === id);
-    
+
     if(!bruxoParaRemover) {
         return res.status(404).json({
             success: false,
-            message:`Bruxos com id: ${id} não existe`
-        })
-    } 
+            message: `O Bruxo com o ID ${id} não existe`
+        });
+    }
 
-    const BruxosFiltrados = bruxos.filter(bruxos => bruxos.id !== id);
+    const bruxosFiltrados = bruxos.filter(b => b.id !== id);
+    bruxos.splice(0, bruxos.length, ...bruxosFiltrados);
 
-    bruxos.slice(0, bruxos.length, ...BruxosFiltrados);
 
     res.status(200).json({
-        succcess: true,
-        message: `O bruxo ${id} foi removido com sucesso`
-    });
-}
+        success: true,
+        message: "Bruxo expulso de Hogwarts com sucesso!"
+    })
+};
 
 const updateBruxos = (req, res) => {
     const id = parseInt(req.params.id);
-    const {nome, casa, anoNascimento, especialidade, nivelMagia, ativo } = req.body;
+    const { nome, casa, anoNascimento, especialidade, nivelMagia, ativo } = req.body;
 
     if (isNaN(id)) {
         return res.status(400).json({
@@ -92,39 +107,51 @@ const updateBruxos = (req, res) => {
         });
     }
 
-    const bruxoExiste = bruxos.find(c => c.id === id);
+    const bruxoExiste = bruxos.find(b => b.id === id);
 
     if (!bruxoExiste) {
         return res.status(404).json({
             success: false,
-            message: "bruxo não existe"
+            message: "Não é possível reparar o que não existe!"
         });
     }
 
-    const bruxosAtualizados = bruxos.map(bruxo => 
-        bruxo.id === id
-    ? {
-        ...bruxo,
-        ...bruxo(nome && { nome }),
-        ...bruxo(casa && { casa }),
-        ...bruxo(anoNascimento && { anoNascimento }),
-        ...bruxo(especialidade && { especialidade }),
-        ...bruxo(nivelMagia && { nivelMagia }),
-        ...bruxo(ativo && { ativo })
+    const bruxosAtualizados = bruxos.map((bruxos) =>
+    bruxos.id === id
+      ? {
+          ...bruxos,
+          ...(nome && {
+            nome,
+          }),
+          ...(casa && {
+            casa,
+          }),
+          ...(anoNascimento && {
+            anoNascimento,
+          }),
+          ...(especialidade && {
+            especialidade,
+          }),
+          ...(nivelMagia && {
+            nivelMagia,
+          }),
+          ...(ativo && {
+            ativo,
+          }),
+        }
+      : bruxos
+  );
 
-    }
-       :bruxo 
-    );
+    bruxos.splice(0, bruxos.length, ...bruxosAtualizados);
 
-    animes.splice(0, bruxos.length, ...bruxosAtualizados);
-
-    const bruxoAtualizado = bruxos.find(c => c.id === id);
+    const bruxoAtualizado = bruxos.find(b => b.id === id);
 
     res.status(200).json({
         success: true,
         message: "Bruxo atualizado com sucesso",
         data: bruxoAtualizado
     });
+
 }
 
 export {getAllBruxos, getBruxosbyId, createBruxo, deleteBruxos, updateBruxos}
